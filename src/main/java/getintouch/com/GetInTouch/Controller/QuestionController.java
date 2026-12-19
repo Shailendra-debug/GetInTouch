@@ -13,6 +13,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -75,26 +77,47 @@ public class QuestionController {
     // READ OPERATIONS (Users & Admins)
     // =========================================================================
 
-    @Operation(summary = "Get all questions", description = "Retrieves all active questions across all chapters.")
+    @Operation(
+            summary = "Get all questions",
+            description = "Retrieves all active questions across all chapters with pagination."
+    )
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping
-    public ResponseEntity<List<QuestionResponseDto>> getAllQuestions() {
-        return ResponseEntity.ok(questionService.getAll());
+    public ResponseEntity<Page<QuestionResponseDto>> getAllQuestions(
+            Pageable pageable) {
+
+        return ResponseEntity.ok(questionService.getAllActiveQuestions(pageable));
     }
 
 
-        @GetMapping("/active")
+
+
+    @GetMapping("/active")
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
-    @Operation(summary = "Get all active questions", description = "Returns a list of all active questions.")
-    public ResponseEntity<List<QuestionResponseDto>> getAllActiveQuestions() {
-        return ResponseEntity.ok(questionService.getAllActiveQuestions());
+    @Operation(
+            summary = "Get all active questions",
+            description = "Returns all active questions with pagination."
+    )
+    public ResponseEntity<Page<QuestionResponseDto>> getAllActiveQuestions(
+            Pageable pageable) {
+
+        return ResponseEntity.ok(
+                questionService.getAllActiveQuestions(pageable)
+        );
     }
 
     @GetMapping("/inactive")
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Get all inactive questions", description = "Returns a list of all deactivated questions.")
-    public ResponseEntity<List<QuestionResponseDto>> getAllInactiveQuestions() {
-        return ResponseEntity.ok(questionService.getAllInactiveQuestions());
+    @Operation(
+            summary = "Get all inactive questions",
+            description = "Returns all deactivated questions with pagination."
+    )
+    public ResponseEntity<Page<QuestionResponseDto>> getAllInactiveQuestions(
+            Pageable pageable) {
+
+        return ResponseEntity.ok(
+                questionService.getAllInactiveQuestions(pageable)
+        );
     }
 
 
@@ -109,26 +132,51 @@ public class QuestionController {
     // ADVANCED FETCHING (Users & Admins)
     // =========================================================================
 
-    @Operation(summary = "Get questions by Chapter", description = "Retrieves all active questions for a specific chapter.")
+    @Operation(
+            summary = "Get questions by Chapter",
+            description = "Retrieves all active questions for a specific chapter with pagination."
+    )
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping("/chapter/{chapterId}")
-    public ResponseEntity<List<QuestionResponseDto>> getQuestionsByChapter(@PathVariable Long chapterId) {
-        return ResponseEntity.ok(questionService.getByChapterId(chapterId));
+    public ResponseEntity<Page<QuestionResponseDto>> getQuestionsByChapter(
+            @PathVariable Long chapterId,
+            Pageable pageable) {
+
+        return ResponseEntity.ok(
+                questionService.getByChapterId(chapterId, pageable)
+        );
     }
 
-    @Operation(summary = "Get questions by Multiple Chapters", description = "Pass a comma-separated list of chapter IDs to fetch bulk questions.")
+
+    @Operation(
+            summary = "Get questions by Multiple Chapters",
+            description = "Retrieves questions for all chapters associated with a paper ID with pagination."
+    )
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping("/course")
-    public ResponseEntity<List<QuestionResponseDto>> getQuestionsByMultipleChapters(
-            @Parameter(description = "List of chapter IDs, e.g., 1,2,3") @RequestParam Long paperId) {
-        return ResponseEntity.ok(questionService.getByMultipleChapters(paperId));
+    public ResponseEntity<Page<QuestionResponseDto>> getQuestionsByMultipleChapters(
+            @Parameter(description = "Paper ID")
+            @RequestParam Long paperId,
+            Pageable pageable) {
+
+        return ResponseEntity.ok(
+                questionService.getByMultipleChapters(paperId, pageable)
+        );
     }
 
-    @Operation(summary = "Search questions", description = "Searches question text across the database.")
+    @Operation(
+            summary = "Search questions",
+            description = "Searches question text across the database with pagination."
+    )
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping("/search")
-    public ResponseEntity<List<QuestionResponseDto>> searchQuestions(@RequestParam String keyword) {
-        return ResponseEntity.ok(questionService.searchByKeyword(keyword));
+    public ResponseEntity<Page<QuestionResponseDto>> searchQuestions(
+            @RequestParam String keyword,
+            Pageable pageable) {
+
+        return ResponseEntity.ok(
+                questionService.searchByKeyword(keyword, pageable)
+        );
     }
 
     @Operation(summary = "Generate Random Quiz", description = "Highly optimized endpoint to grab a random subset of questions for a test.")

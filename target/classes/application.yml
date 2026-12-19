@@ -9,17 +9,16 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 30000
 
   jpa:
     hibernate:
-      # Use 'validate' or 'none' for production to protect your existing schema
+      # Use validate or none in production
       ddl-auto: update
-    show-sql: false # Turn off verbose logs in production
+    show-sql: false
     database-platform: org.hibernate.dialect.PostgreSQLDialect
-
-    hikari:
-      maximum-pool-size: 10 # Optimised for production traffic
-      connection-timeout: 30000
 
   security:
     oauth2:
@@ -52,7 +51,7 @@ jwt:
   secret: ${JWT_SECRET}
   refresh-token-cookie-name: RefreshToken
   cookie-http-only: true
-  cookie-secure: true # Set to true since production must use HTTPS
+  cookie-secure: true
   cookie-same-site: Lax
   refresh-ttl-seconds: 604800
 
@@ -68,7 +67,6 @@ razorpay:
   key-id: ${RAZORPAY_KEY_ID}
   key-secret: ${RAZORPAY_KEY_SECRET}
   webhook-secret: ${RAZORPAY_WEBHOOK_SECRET}
-
 
 cloudflare:
   r2:

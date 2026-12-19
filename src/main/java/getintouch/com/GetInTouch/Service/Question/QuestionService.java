@@ -5,6 +5,8 @@ package getintouch.com.GetInTouch.Service.Question;
 import getintouch.com.GetInTouch.DTO.Question.QuestionCreateRequestDto;
 import getintouch.com.GetInTouch.DTO.Question.QuestionResponseDto;
 import getintouch.com.GetInTouch.DTO.Question.QuestionUpdateRequestDto;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -28,6 +30,12 @@ public interface QuestionService {
 
     List<QuestionResponseDto> getAllInactiveQuestions();
 
+    Page<QuestionResponseDto> getAll(Pageable pageable);
+
+    Page<QuestionResponseDto> getAllActiveQuestions(Pageable pageable);
+
+    Page<QuestionResponseDto> getAllInactiveQuestions(Pageable pageable);
+
     QuestionResponseDto update(Long id, QuestionUpdateRequestDto request);
 
     /**
@@ -47,6 +55,14 @@ public interface QuestionService {
 
     List<QuestionResponseDto> generateRandomQuiz(Long chapterId, int limit);
 
+    Page<QuestionResponseDto> getByChapterId(Long chapterId, Pageable pageable);
+
+    Page<QuestionResponseDto> getByMultipleChapters(Long chapterIds, Pageable pageable);
+
+    Page<QuestionResponseDto> searchByKeyword(String keyword, Pageable pageable);
+
+    Page<QuestionResponseDto> generateRandomQuiz(Long chapterId, Pageable pageable);
+
     long countByChapter(Long chapterId);
 
     // =========================================================================
@@ -54,6 +70,11 @@ public interface QuestionService {
     // =========================================================================
 
     List<QuestionResponseDto> getDeactivatedQuestionsByChapter(Long chapterId);
+
+    Page<QuestionResponseDto> getDeactivatedQuestionsByChapter(
+            Long chapterId,
+            Pageable pageable
+    );
 
     void activate(Long id);
 

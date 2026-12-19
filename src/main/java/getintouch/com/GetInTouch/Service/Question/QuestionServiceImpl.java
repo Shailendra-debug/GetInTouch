@@ -14,6 +14,8 @@ import getintouch.com.GetInTouch.Repository.PaperRepository;
 import getintouch.com.GetInTouch.Repository.QuestionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -185,6 +187,47 @@ public class QuestionServiceImpl implements QuestionService {
                 .toList();
     }
 
+
+
+    // GET ALL QUESTIONS WITH PAGINATION
+    @Override
+    public Page<QuestionResponseDto> getAll(Pageable pageable) {
+
+        return questionRepository.findAllWithChapter(pageable)
+                .map(question ->
+                        mapToDtoWithChapter(
+                                question,
+                                question.getChapter()
+                        ));
+    }
+
+
+    // GET ALL ACTIVE QUESTIONS WITH PAGINATION
+    @Override
+    public Page<QuestionResponseDto> getAllActiveQuestions(Pageable pageable) {
+
+        return questionRepository.findByActiveTrue(pageable)
+                .map(question ->
+                        mapToDtoWithChapter(
+                                question,
+                                question.getChapter()
+                        ));
+    }
+
+
+    // GET ALL INACTIVE QUESTIONS WITH PAGINATION
+    @Override
+    public Page<QuestionResponseDto> getAllInactiveQuestions(Pageable pageable) {
+
+        return questionRepository.findAllDeactivatedQuestions(pageable)
+                .map(question ->
+                        mapToDtoWithChapter(
+                                question,
+                                question.getChapter()
+                        ));
+    }
+
+
     /* ---------- ADVANCED FETCHING ---------- */
 
     @Override
@@ -211,12 +254,7 @@ public class QuestionServiceImpl implements QuestionService {
 
     @Override
     public List<QuestionResponseDto> searchByKeyword(String keyword) {
-        if (keyword == null || keyword.trim().isBlank()) return Collections.emptyList();
-
-        return questionRepository.searchByKeyword(keyword.trim())
-                .stream()
-                .map(question -> mapToDtoWithChapter(question, question.getChapter()))
-                .toList();
+        return null;
     }
 
     @Override
@@ -243,6 +281,66 @@ public class QuestionServiceImpl implements QuestionService {
                                 question.getChapter()
                         ))
                 .toList();
+    }
+
+    // GET QUESTIONS BY CHAPTER
+    @Override
+    public Page<QuestionResponseDto> getByChapterId(
+            Long chapterId, Pageable pageable) {
+
+        return questionRepository
+                .findByChapterIdAndChapterActiveTrue(chapterId, pageable)
+                .map(q -> mapToDtoWithChapter(q, q.getChapter()));
+    }
+
+
+    // GET QUESTIONS BY MULTIPLE CHAPTERS
+    @Override
+    public Page<QuestionResponseDto> getByMultipleChapters(
+            Long paperIds, Pageable pageable) {
+
+        if (paperIds == null) {
+            return Page.empty(pageable);
+        }
+
+        List<Long> chapterIds =
+                paperRepository.findChapterIdsByPaperId(paperIds);
+
+        if (chapterIds == null || chapterIds.isEmpty()) {
+            return Page.empty(pageable);
+        }
+
+        return questionRepository
+                .findByChapterIdInAndChapterActiveTrue(chapterIds, pageable)
+                .map(question ->
+                        mapToDtoWithChapter(question, question.getChapter())
+                );
+    }
+
+
+    // SEARCH QUESTIONS BY KEYWORD
+    @Override
+    public Page<QuestionResponseDto> searchByKeyword(
+            String keyword, Pageable pageable) {
+
+        if (keyword == null || keyword.isBlank()) {
+            return Page.empty(pageable);
+        }
+
+        return questionRepository
+                .findByQuestionContainingIgnoreCase(keyword.trim(), pageable)
+                .map(q -> mapToDtoWithChapter(q, q.getChapter()));
+    }
+
+
+    // RANDOM QUIZ WITH PAGINATION
+    @Override
+    public Page<QuestionResponseDto> generateRandomQuiz(
+            Long chapterId, Pageable pageable) {
+
+        return questionRepository
+                .findRandomQuestionsByChapter(chapterId, pageable)
+                .map(q -> mapToDtoWithChapter(q, q.getChapter()));
     }
 
     @Override
@@ -328,6 +426,11 @@ public class QuestionServiceImpl implements QuestionService {
                 .stream()
                 .map(question -> mapToDtoWithChapter(question, question.getChapter()))
                 .toList();
+    }
+
+    @Override
+    public Page<QuestionResponseDto> getDeactivatedQuestionsByChapter(Long chapterId, Pageable pageable) {
+        return null;
     }
 
     @Override
