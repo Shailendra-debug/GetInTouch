@@ -42,6 +42,12 @@ public interface NotesRepository extends JpaRepository<Notes, Long> {
     List<Notes> findByPaperId(Long paperId);
 
     @EntityGraph(attributePaths = {"paper", "paper.course"})
+    List<Notes> findByPaperIdAndIsPaidTrueAndActiveTrue(Long paperId);
+
+    @EntityGraph(attributePaths = {"paper", "paper.course"})
+    List<Notes> findByPaperIdAndIsPaidFalseAndActiveTrue(Long paperId);
+
+    @EntityGraph(attributePaths = {"paper", "paper.course"})
     List<Notes> findByPaperIdAndActiveTrue(Long paperId);
 
     @EntityGraph(attributePaths = {"paper", "paper.course"})
@@ -49,6 +55,10 @@ public interface NotesRepository extends JpaRepository<Notes, Long> {
 
     @EntityGraph(attributePaths = {"paper", "paper.course"})
     List<Notes> findByPaperCourseIdAndActiveTrue(Long courseId);
+
+    List<Notes> findByIsPaidTrueAndActiveTrue();
+
+    List<Notes> findByIsPaidFalseAndActiveTrue();
 
     // ----------------------------------------------------
     // Fixed with JOIN FETCH for custom JPQL queries

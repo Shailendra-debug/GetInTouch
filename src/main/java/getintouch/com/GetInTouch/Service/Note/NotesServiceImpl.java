@@ -8,13 +8,11 @@ import getintouch.com.GetInTouch.DTO.Payment.PaymentRequestDTO;
 import getintouch.com.GetInTouch.Entity.Note.Notes;
 import getintouch.com.GetInTouch.Entity.Note.Purchase;
 import getintouch.com.GetInTouch.Entity.Quiz.Paper;
+import getintouch.com.GetInTouch.Entity.Razorpay.Payment;
 import getintouch.com.GetInTouch.Entity.Razorpay.PaymentStatus;
 import getintouch.com.GetInTouch.Entity.User.User;
 import getintouch.com.GetInTouch.Exception.ResourceNotFoundException;
-import getintouch.com.GetInTouch.Repository.NotesRepository;
-import getintouch.com.GetInTouch.Repository.PaperRepository;
-import getintouch.com.GetInTouch.Repository.PurchaseRepository;
-import getintouch.com.GetInTouch.Repository.UserRepository;
+import getintouch.com.GetInTouch.Repository.*;
 import getintouch.com.GetInTouch.Service.Auth.EmailService;
 import getintouch.com.GetInTouch.Service.Payments.PaymentService;
 import jakarta.persistence.EntityNotFoundException;
@@ -41,6 +39,7 @@ public class NotesServiceImpl implements NotesService {
     private final PaymentService paymentService;
     private final PurchaseRepository purchaseRepository;
     private final EmailService emailService;
+    private final PaymentRepository paymentRepository;
 
     @Override
     @Transactional
@@ -61,6 +60,9 @@ public class NotesServiceImpl implements NotesService {
         notes.setPrice(dto.getPrice());
         notes.setDescription(dto.getDescription());
         notes.setThumbnailUrl(dto.getThumbnailUrl());
+        notes.setDemoNotesUrl(dto.getDemoNotesUrl());
+        notes.setIsPaid(dto.getIsPaid());
+        notes.setMainPrice(dto.getMainPrice());
         notes.setActive(dto.getActive());
 
         if (dto.getPaperId() != null) {
@@ -216,7 +218,6 @@ public class NotesServiceImpl implements NotesService {
         } else {
             dto.setPdfUrl(null); // Structural mask masking downstream access
         }
-
         return dto;
     }
 
@@ -226,6 +227,9 @@ public class NotesServiceImpl implements NotesService {
         // Safe findById tracking preventing cascading pipeline drops on dead inputs
         Notes note = notesRepository.findById(notesId)
                 .orElseThrow(() -> new ResourceNotFoundException("Cannot initiate purchase order on dead entity ID."));
+        if (!note.getIsPaid()){
+            return freePaymentInitiate(userId,notesId);
+        }
         try {
             System.out.println("Nots prise "+note.getPrice());
 
@@ -235,6 +239,7 @@ public class NotesServiceImpl implements NotesService {
             throw new RuntimeException(e+"Transaction pipeline execution failed to materialize authorization signature.", e);
         }
     }
+
 
     @Override
     @Transactional
@@ -287,6 +292,9 @@ public class NotesServiceImpl implements NotesService {
                 .id(notes.getId())
                 .title(notes.getTitle())
                 .price(notes.getPrice())
+                .mainPrice(notes.getMainPrice())
+                .isPaid(notes.getIsPaid())
+                .demoNotesUrl(notes.getDemoNotesUrl())
                 .description(notes.getDescription())
                 .thumbnailUrl(notes.getThumbnailUrl())
                 .pdfUrl(null) // Keep hidden on listing
@@ -332,6 +340,52 @@ public class NotesServiceImpl implements NotesService {
         log.info("Successfully granted manual access to Note: '{}' for User: {}", note.getTitle(), buyer.getEmail());
     }
 
+    @Transactional
+    private PaymentInitiateResponseDTO freePaymentInitiate(Long userId, Long notesId) {
+
+        LocalDateTime now = LocalDateTime.now();
+
+        User user = userRepository.getReferenceById(userId);
+        Notes notes = notesRepository.getReferenceById(notesId);
+
+        // Create Payment
+        Payment payment = new Payment();
+        payment.setUser(user);
+        payment.setNote(notes);
+        payment.setAmount(BigDecimal.ZERO);
+        payment.setCurrency("INR");
+        payment.setCreatedAt(now);
+        payment.setUpdatedAt(now);
+        payment.setStatus(PaymentStatus.SUCCESS);
+
+        Payment savedPayment = paymentRepository.save(payment);
+
+        // Create Purchase
+        Purchase purchase = new Purchase();
+        purchase.setUser(user);
+        purchase.setNote(notes);
+        purchase.setPurchaseDate(now);
+        purchase.setAmountPaid(BigDecimal.ZERO);
+        purchase.setPaymentStatus("SUCCESS");
+
+        Purchase savedPurchase = purchaseRepository.save(purchase);
+
+        // Update User relationships
+        user.getPayments().add(savedPayment);
+        user.getPurchases().add(savedPurchase);
+
+        // Update Notes relationships
+        notes.getPayments().add(savedPayment);
+        notes.getSalesHistory().add(savedPurchase);
+
+        // Save entities
+        userRepository.save(user);
+        notesRepository.save(notes);
+
+        return new PaymentInitiateResponseDTO(null, 0, "INR");
+    }
+
+
     private NotesResponseDto mapToDtoForPublic(Notes notes) {
         Paper paper = notes.getPaper();
 
@@ -358,6 +412,9 @@ public class NotesServiceImpl implements NotesService {
                 .price(notes.getPrice())
                 .description(notes.getDescription())
                 .thumbnailUrl(notes.getThumbnailUrl())
+                .demoNotesUrl(notes.getDemoNotesUrl())
+                .isPaid(notes.getIsPaid())
+                .mainPrice(notes.getMainPrice())
                 .pdfUrl(null) // Handled dynamically outside inside explicit controllers
                 .paperId(paper != null ? paper.getId() : null)   // ✅ FIXED: Now Null-safe!
                 .paperName(paper != null ? paper.getName() : null) // ✅ FIXED: Now Null-safe!

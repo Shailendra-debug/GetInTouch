@@ -17,6 +17,8 @@ public class NotesResponseDto {
 
     private String title;
 
+    private BigDecimal mainPrice;
+
     private BigDecimal price;
 
     private String description;
@@ -25,6 +27,10 @@ public class NotesResponseDto {
 
     private String pdfUrl;
 
+    private String demoNotesUrl;
+
+    private Boolean isPaid;
+
     private Long paperId;
 
     private String paperName;
@@ -32,4 +38,6 @@ public class NotesResponseDto {
     private Boolean active;
 
     private LocalDateTime createdAt;
+
+    private LocalDateTime updatedAt;
 }

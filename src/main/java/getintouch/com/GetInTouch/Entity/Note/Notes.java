@@ -36,6 +36,13 @@ public class Notes {
     @Column(nullable = false, length = 255)
     private String title;
 
+    @Builder.Default
+    @Column(name = "is_paid", nullable = false)
+    private Boolean isPaid = false;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal mainPrice;
+
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
@@ -47,6 +54,9 @@ public class Notes {
 
     @Column(name = "pdf_url", nullable = false)
     private String pdfUrl;
+
+    @Column(name = "demo_notes_url")
+    private String demoNotesUrl;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "paper_id", nullable = false)
