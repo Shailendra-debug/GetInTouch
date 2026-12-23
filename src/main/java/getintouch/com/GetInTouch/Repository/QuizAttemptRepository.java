@@ -2,6 +2,8 @@ package getintouch.com.GetInTouch.Repository;
 
 
 import getintouch.com.GetInTouch.Entity.Quiz.QuizAttempt;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -21,6 +23,8 @@ public interface QuizAttemptRepository
     /* ---------- QUIZ HISTORY ---------- */
     // get all attempts of a quiz (leaderboard use)
     List<QuizAttempt> findByQuizId(Long quizId);
+
+    Page<QuizAttempt> findByQuizId(Long quizId, Pageable pageable);
 
 
     long countBySubmitted(boolean submitted);
