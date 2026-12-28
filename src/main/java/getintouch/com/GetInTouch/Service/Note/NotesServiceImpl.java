@@ -58,6 +58,9 @@ public class NotesServiceImpl implements NotesService {
 
         notes.setTitle(dto.getTitle());
         notes.setPrice(dto.getPrice());
+        notes.setMainPrice(dto.getMainPrice());
+        notes.setIsPaid(dto.getIsPaid());
+        notes.setDemoNotesUrl(dto.getDemoNotesUrl());
         notes.setDescription(dto.getDescription());
         notes.setThumbnailUrl(dto.getThumbnailUrl());
         notes.setDemoNotesUrl(dto.getDemoNotesUrl());
@@ -272,6 +275,9 @@ public class NotesServiceImpl implements NotesService {
         Notes notes = Notes.builder()
                 .title(dto.getTitle())
                 .price(dto.getPrice())
+                .demoNotesUrl(dto.getDemoNotesUrl())
+                .mainPrice(dto.getMainPrice())
+                .isPaid(dto.getIsPaid())
                 .description(dto.getDescription())
                 .thumbnailUrl(dto.getThumbnailUrl())
                 .pdfUrl(dto.getPdfUrl())
